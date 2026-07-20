@@ -74,7 +74,7 @@ starts the API:
 Or manually:
 
 ```powershell
-cd AiEngineeringSensor
+# from the repository root
 dotnet restore
 dotnet build
 dotnet run --project src/AiEngineeringSensor.Api
@@ -110,14 +110,30 @@ You should see the simulated PR event logged in the console and returned from
 
 ## Wiring up a real GitHub repo
 
-1. Expose your local server publicly for testing, e.g. with ngrok:
-   `ngrok http 5080`
+1. Expose your local server publicly for testing. Two options:
+
+   - **ngrok**: `ngrok http 5080` — quick, but the URL changes on every
+     restart (paid plan needed for a stable subdomain).
+   - **Microsoft dev tunnels**: an anonymous `devtunnel host -p 5080
+     --allow-anonymous` also assigns a fresh tunnel per session. For a
+     stable URL across restarts, create a named tunnel once and reuse it:
+
+     ```powershell
+     devtunnel create ai-sensor -a
+     devtunnel port create ai-sensor -p 5080
+     devtunnel host ai-sensor         # same URL every session
+     ```
+
+     Either way, if the URL does change you have to update the webhook's
+     Payload URL and re-set the secret (a PATCH that touches `config` on
+     GitHub's side wipes the secret if you don't re-send it).
+
 2. In your repo: **Settings → Webhooks → Add webhook**
-   - Payload URL: `https://<your-ngrok-id>.ngrok.io/webhooks/github`
+   - Payload URL: `https://<your-tunnel-host>/webhooks/github`
    - Content type: `application/json`
    - Secret: match whatever's in `appsettings.Development.json`
      (`GitHub:WebhookSecret`) — don't reuse the placeholder for anything real
-   - Events: just "Pull requests" for now
+   - Events: just "Pull requests" for now (Day 2 adds "Workflow runs")
 3. Open a PR (or push a commit to one) and watch the console log / hit
    `/observations/recent`.
 
@@ -187,6 +203,12 @@ Scraping console log text is inherently fragile against formatting changes.
 A more robust upgrade path (not built yet) is to have CI emit a `.trx` or
 JUnit XML file as a workflow artifact and parse that structured format
 instead of raw text — noted as a comment in `DotnetTestLogParser.cs`.
+
+Note on `--logger trx`: a CI step like
+`dotnet test --logger "trx;LogFileName=test-results.trx"` is fine — the trx
+logger is *additive*, the default console logger still prints the summary
+line the regex needs. The parser only breaks if you disable the console
+logger explicitly (e.g. `--logger:none`).
 
 ## Day 3: AI diagnosis (Claude)
 
@@ -290,10 +312,12 @@ working directory on first run (gitignored). Send a couple of test events:
 curl "http://localhost:5080/observations/repeated-failures?repository=dao/example-repo"
 ```
 
-`send-test-workflow-run.ps1` always uses the same fake failing test names, so
-running it twice in a row is the fastest way to see `repeated-failures`
-return a non-empty result without needing a real repeated failure in an
-actual repo.
+Note: with the default fake IDs, `send-test-workflow-run.ps1` cannot
+actually populate `repeated-failures` on its own — the fake `RunId` makes
+`GetRunJobsAsync` return 404, so no failing test names ever reach the
+store. To see the panel populate, point `-Owner`/`-Repo`/`-RunId` at a
+real workflow run with real failing tests that your `GitHub:ApiToken` can
+read, and run it twice.
 
 To point at Postgres instead of SQLite later: add
 `Microsoft.EntityFrameworkCore.Npgsql` to `AiEngineeringSensor.Data`, change
@@ -344,6 +368,16 @@ Testing this for real requires an actual PR you own with a workflow that
 fails and a token with write access - `send-test-workflow-run.ps1`'s fake
 repo will fail at this final step too (caught and logged, not thrown), same
 as it does for the jobs-API call in Day 2.
+
+**Known behavior: every failing workflow triggers Claude.** The sensor
+doesn't distinguish between test workflows and metadata workflows (e.g. a
+"PR Lint" job that checks conventional-commit titles). If a repo has a
+lint-only workflow that fails on your PR title, you'll get a bot comment
+about that too — with `passed=0, failed=0` because there were no tests to
+scrape. A workflow-name allowlist (e.g. only diagnose runs whose
+`workflow_run.name` matches a configured pattern like `^CI$`) is the
+obvious next step and would live in `GitHubActionsEventHandler.cs`
+alongside the existing `action == "completed"` filter.
 
 ### Dashboard
 

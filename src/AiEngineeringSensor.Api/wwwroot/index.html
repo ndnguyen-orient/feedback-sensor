@@ -108,6 +108,11 @@
     color: var(--text);
     white-space: pre-wrap;
   }
+  .test-summary {
+    max-width: 340px;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+  }
   .repeated-flag {
     display: inline-block;
     margin-top: 6px;
@@ -267,7 +272,7 @@
         <td class="repo">${escapeHtml(o.repository)}</td>
         <td>${prCell}</td>
         <td>${buildCell}</td>
-        <td class="repo">${escapeHtml(o.testSummary)}</td>
+        <td class="repo test-summary">${escapeHtml(o.testSummary)}</td>
         <td>${diagnosisCell}${repeatedFlag}</td>
       </tr>
     `;
