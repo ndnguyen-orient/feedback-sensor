@@ -74,7 +74,7 @@ starts the API:
 Or manually:
 
 ```powershell
-cd AiEngineeringSensor
+# from the repository root
 dotnet restore
 dotnet build
 dotnet run --project src/AiEngineeringSensor.Api
