@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiEngineeringSensor.Diagnos
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiEngineeringSensor.Data", "src\AiEngineeringSensor.Data\AiEngineeringSensor.Data.csproj", "{AF91F62D-B611-4104-B5B4-885122780E67}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiEngineeringSensor.Tests", "src\AiEngineeringSensor.Tests\AiEngineeringSensor.Tests.csproj", "{28D83482-58D3-4A8E-B4F0-C39A8FA96E13}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,10 @@ Global
 		{AF91F62D-B611-4104-B5B4-885122780E67}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AF91F62D-B611-4104-B5B4-885122780E67}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AF91F62D-B611-4104-B5B4-885122780E67}.Release|Any CPU.Build.0 = Release|Any CPU
+		{28D83482-58D3-4A8E-B4F0-C39A8FA96E13}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{28D83482-58D3-4A8E-B4F0-C39A8FA96E13}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{28D83482-58D3-4A8E-B4F0-C39A8FA96E13}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{28D83482-58D3-4A8E-B4F0-C39A8FA96E13}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

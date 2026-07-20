@@ -42,10 +42,17 @@ src/
     wwwroot/index.html                   Day 5: the dashboard
   AiEngineeringSensor.ParserSandbox/     Day 2: test the log parser offline
   AiEngineeringSensor.DiagnosisSandbox/  Day 3: test the Claude call offline
+  AiEngineeringSensor.Tests/             xUnit tests for the pure-logic pieces
 tools/
   send-test-webhook.ps1           Simulates a signed GitHub PR event locally
   send-test-workflow-run.ps1      Simulates a signed workflow_run event locally
   sample-dotnet-test-log.txt      Fixture log for the ParserSandbox tool
+.github/workflows/ci.yml          Build + test + Docker build on every push/PR
+Dockerfile                        Multi-stage build, publishes just the Api project
+docker-compose.yml                Local containerized run with a persistent volume
+.env.example                      Template for docker-compose's secrets
+run.ps1                           One-shot local quick start
+plan.md                           Project plan and architecture rationale
 ```
 
 **Why three projects instead of one:** `Core` never references `GitHub`. When
@@ -56,6 +63,15 @@ That's the plugin architecture from the platform idea, just not over-engineered
 for a single connector yet.
 
 ## Running it
+
+Quickest path - checks prerequisites, warns about empty secrets, builds, and
+starts the API:
+
+```powershell
+./run.ps1
+```
+
+Or manually:
 
 ```powershell
 cd AiEngineeringSensor
@@ -69,6 +85,12 @@ Check it's alive:
 
 ```powershell
 curl http://localhost:5080/health
+```
+
+Run the test suite (no secrets needed - it only covers the pure-logic pieces):
+
+```powershell
+dotnet test
 ```
 
 ## Testing the webhook without a real GitHub repo yet
@@ -337,6 +359,61 @@ It's deliberately thin - no auth, no charts, no history-over-time view. Good
 enough to *see* the pipeline working end to end; a real dashboard (auth,
 trends, filtering) is out of scope for this project's original 5-day plan.
 
+## Running via Docker
+
+```powershell
+cp .env.example .env
+# fill in .env with your real GitHub:ApiToken / WebhookSecret / Claude key
+
+docker compose up --build
+```
+
+The API listens on `http://localhost:8080` this way (not 5080 - that's the
+`dotnet run` port from `launchSettings.json`, unrelated to the container's
+port mapping). The SQLite file lives in a named Docker volume
+(`sensor-data`), so `docker compose down` doesn't lose your history -
+`docker compose down -v` would.
+
+`Dockerfile` is a multi-stage build: only the `Api` project (and what it
+references - `Core`, `GitHub`, `Ai`, `Data`) gets published into the runtime
+image. The sandbox tools and test project stay out of it, since they're dev
+utilities, not something that needs to run in production.
+
+## CI/CD
+
+`.github/workflows/ci.yml` runs on every push and PR to `main`:
+
+1. **build-and-test** - restores, builds in Release, runs the
+   `AiEngineeringSensor.Tests` project (xUnit), publishes the `.trx` results
+   as a workflow artifact.
+2. **docker-build** - builds the `Dockerfile` image (build-only, no push) as
+   a smoke test that the container still builds cleanly.
+
+What's tested and why: the test project deliberately targets the *pure
+logic* pieces - `DotnetTestLogParser` (the most fragile piece in the whole
+pipeline, per Day 2's known-limitation note), `RepeatedFailureAnalyzer`,
+`GitHubEventMapper`, and `GitHubWebhookValidator`'s signature check. Nothing
+that needs a live network call (GitHub API, Claude API) is unit-tested here -
+that's what the `ParserSandbox` / `DiagnosisSandbox` console tools are for,
+run manually against real credentials.
+
+**This is CI, not CD** - there's no deploy step, because there's no target
+environment configured yet. To turn this into CD once you pick one:
+
+- **AWS** (ECR + ECS / App Runner / Elastic Beanstalk): add a step after
+  `docker-build` that logs into ECR (`aws-actions/amazon-ecr-login`), tags
+  and pushes the image, then triggers a deployment (new ECS task definition,
+  App Runner update, or `eb deploy`). Needs AWS credentials as repo secrets
+  (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`, or better, OIDC federation
+  so no long-lived keys are stored in GitHub at all).
+- **Azure Container Apps**: `azure/login` + `az containerapp update`.
+- **Fly.io / Render**: usually just their CLI + an API token secret - the
+  simplest option if you want a deploy step without standing up cloud infra
+  first.
+
+None of these are implemented here since picking one is a real architectural
+decision, not something to default into silently.
+
 ## What's next (V2+, not built)
 
 Per the original plan, deliberately left for later:
@@ -347,8 +424,6 @@ Per the original plan, deliberately left for later:
 - More connectors (GitLab, Azure DevOps, Jira, Datadog, Slack)
 - Complex planning algorithms
 - Real auth + multi-tenant support if this becomes a shared platform
-
-## Roadmap (from the plan)
 
 ## Roadmap - complete
 

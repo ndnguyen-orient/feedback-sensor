@@ -1,0 +1,20 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # Overrides appsettings.json's default SQLite path so the file lands in
+      # the mounted volume below, instead of inside the (ephemeral) container.
+      ConnectionStrings__Sensor: "Data Source=/app/data/ai-engineering-sensor.db"
+      GitHub__WebhookSecret: ${GITHUB_WEBHOOK_SECRET:-}
+      GitHub__ApiToken: ${GITHUB_API_TOKEN:-}
+      Claude__ApiKey: ${CLAUDE_API_KEY:-}
+    volumes:
+      - sensor-data:/app/data
+
+volumes:
+  sensor-data:

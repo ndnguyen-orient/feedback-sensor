@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore AiEngineeringSensor.sln
+
+      - name: Build
+        run: dotnet build AiEngineeringSensor.sln --no-restore --configuration Release
+
+      - name: Test
+        run: >
+          dotnet test AiEngineeringSensor.sln
+          --no-build --configuration Release --verbosity normal
+          --logger "trx;LogFileName=test-results.trx"
+
+      - name: Publish test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/test-results.trx"
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Build-only - confirms the image still builds cleanly on every PR.
+      # No registry push/deploy here: that needs a target (ECR + ECS/App
+      # Runner/Elastic Beanstalk, Azure Container Apps, etc.) and credentials
+      # this repo doesn't have configured. See README's CI/CD section for
+      # what to add once you pick one.
+      - name: Build Docker image
+        run: docker build -t ai-engineering-sensor:ci -f Dockerfile .
