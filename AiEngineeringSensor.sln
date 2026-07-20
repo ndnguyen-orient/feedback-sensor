@@ -1,0 +1,58 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiEngineeringSensor.Core", "src\AiEngineeringSensor.Core\AiEngineeringSensor.Core.csproj", "{3553E255-49D1-4C29-9155-BDDB9B249D7E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiEngineeringSensor.GitHub", "src\AiEngineeringSensor.GitHub\AiEngineeringSensor.GitHub.csproj", "{FA59CD89-C07E-402C-BD8A-E4671AFC755B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiEngineeringSensor.Api", "src\AiEngineeringSensor.Api\AiEngineeringSensor.Api.csproj", "{71EFB87F-D9D1-4D64-90C7-0E2B7A897584}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiEngineeringSensor.ParserSandbox", "src\AiEngineeringSensor.ParserSandbox\AiEngineeringSensor.ParserSandbox.csproj", "{F49259CA-F230-47A5-B426-ACF3BB24CE7A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiEngineeringSensor.Ai", "src\AiEngineeringSensor.Ai\AiEngineeringSensor.Ai.csproj", "{41786A6D-EE62-4FE2-B3AC-E31295C271B4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiEngineeringSensor.DiagnosisSandbox", "src\AiEngineeringSensor.DiagnosisSandbox\AiEngineeringSensor.DiagnosisSandbox.csproj", "{9BF6D92A-E08D-4B88-B56D-CC634539523B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiEngineeringSensor.Data", "src\AiEngineeringSensor.Data\AiEngineeringSensor.Data.csproj", "{AF91F62D-B611-4104-B5B4-885122780E67}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3553E255-49D1-4C29-9155-BDDB9B249D7E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3553E255-49D1-4C29-9155-BDDB9B249D7E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3553E255-49D1-4C29-9155-BDDB9B249D7E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3553E255-49D1-4C29-9155-BDDB9B249D7E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FA59CD89-C07E-402C-BD8A-E4671AFC755B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FA59CD89-C07E-402C-BD8A-E4671AFC755B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FA59CD89-C07E-402C-BD8A-E4671AFC755B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FA59CD89-C07E-402C-BD8A-E4671AFC755B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{71EFB87F-D9D1-4D64-90C7-0E2B7A897584}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{71EFB87F-D9D1-4D64-90C7-0E2B7A897584}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{71EFB87F-D9D1-4D64-90C7-0E2B7A897584}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{71EFB87F-D9D1-4D64-90C7-0E2B7A897584}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F49259CA-F230-47A5-B426-ACF3BB24CE7A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F49259CA-F230-47A5-B426-ACF3BB24CE7A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F49259CA-F230-47A5-B426-ACF3BB24CE7A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F49259CA-F230-47A5-B426-ACF3BB24CE7A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{41786A6D-EE62-4FE2-B3AC-E31295C271B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{41786A6D-EE62-4FE2-B3AC-E31295C271B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{41786A6D-EE62-4FE2-B3AC-E31295C271B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{41786A6D-EE62-4FE2-B3AC-E31295C271B4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9BF6D92A-E08D-4B88-B56D-CC634539523B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9BF6D92A-E08D-4B88-B56D-CC634539523B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9BF6D92A-E08D-4B88-B56D-CC634539523B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9BF6D92A-E08D-4B88-B56D-CC634539523B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AF91F62D-B611-4104-B5B4-885122780E67}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AF91F62D-B611-4104-B5B4-885122780E67}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AF91F62D-B611-4104-B5B4-885122780E67}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AF91F62D-B611-4104-B5B4-885122780E67}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,13 @@
+2026-07-17T10:02:01.1010000Z Starting test execution, please wait...
+2026-07-17T10:02:01.2020000Z A total of 1 test files matched the specified pattern.
+2026-07-17T10:02:03.5551110Z   Failed OrderServiceTests.Should_Throw_When_Repository_Null [18 ms]
+2026-07-17T10:02:03.5561110Z   Error Message:
+2026-07-17T10:02:03.5571110Z    System.ArgumentNullException : Value cannot be null. (Parameter 'repository')
+2026-07-17T10:02:03.5581110Z   Stack Trace:
+2026-07-17T10:02:03.5591110Z      at OrderService..ctor(IOrderRepository repository) in /src/OrderService.cs:line 14
+2026-07-17T10:02:03.9001110Z   Failed OrderServiceTests.Should_Return_NotFound_When_Order_Missing [22 ms]
+2026-07-17T10:02:03.9011110Z   Error Message:
+2026-07-17T10:02:03.9021110Z    Assert.Equal() Failure
+2026-07-17T10:02:03.9031110Z    Expected: NotFound
+2026-07-17T10:02:03.9041110Z    Actual:   Ok
+2026-07-17T10:02:04.1201110Z Failed!  - Failed:     2, Passed:    40, Skipped:     0, Total:    42, Duration: 4 s - OrderService.Tests.dll (net8.0)

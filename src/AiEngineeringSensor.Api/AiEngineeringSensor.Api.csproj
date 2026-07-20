@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>ai-engineering-sensor-dev</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AiEngineeringSensor.Core\AiEngineeringSensor.Core.csproj" />
+    <ProjectReference Include="..\AiEngineeringSensor.GitHub\AiEngineeringSensor.GitHub.csproj" />
+    <ProjectReference Include="..\AiEngineeringSensor.Ai\AiEngineeringSensor.Ai.csproj" />
+    <ProjectReference Include="..\AiEngineeringSensor.Data\AiEngineeringSensor.Data.csproj" />
+  </ItemGroup>
+
+</Project>

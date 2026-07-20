@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Engineering Sensor</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #12161f;
+    --border: #232a38;
+    --text: #d7dde5;
+    --muted: #7c8797;
+    --accent: #5ec9a6;
+    --danger: #e0665c;
+    --warn: #d7a24a;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    padding: 24px 32px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 0.02em;
+  }
+  header h1 .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 10px;
+    box-shadow: 0 0 8px var(--accent);
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+  main {
+    padding: 24px 32px 48px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  section > .section-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 18px; vertical-align: top; }
+  th {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--mono);
+  }
+  .badge.success { background: rgba(94,201,166,0.15); color: var(--accent); }
+  .badge.failure { background: rgba(224,102,92,0.15); color: var(--danger); }
+  .badge.other   { background: rgba(215,162,74,0.15); color: var(--warn); }
+  .repo { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+  .pr-link { color: var(--text); text-decoration: none; }
+  .pr-link:hover { color: var(--accent); }
+  .diagnosis {
+    max-width: 420px;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .repeated-flag {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--warn);
+  }
+  .empty { padding: 28px 18px; color: var(--muted); font-size: 13px; text-align: center; }
+  .lookup-form { display: flex; gap: 8px; padding: 14px 18px; }
+  .lookup-form input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .lookup-form button {
+    background: var(--accent);
+    color: #06110d;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .lookup-form button:hover { opacity: 0.9; }
+  .repeat-list { padding: 0 18px 16px; font-size: 13px; }
+  .repeat-list .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+  }
+  .repeat-list .row:last-child { border-bottom: none; }
+  .repeat-count { color: var(--warn); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="dot"></span>AI Engineering Sensor</h1>
+  <div class="sub" id="last-updated">loading…</div>
+</header>
+
+<main>
+  <section>
+    <div class="section-header">
+      <span>Recent Observations</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Received</th>
+          <th>Repository</th>
+          <th>PR</th>
+          <th>Build</th>
+          <th>Test Summary</th>
+          <th>AI Diagnosis</th>
+        </tr>
+      </thead>
+      <tbody id="observations-body"></tbody>
+    </table>
+    <div class="empty" id="observations-empty" style="display:none;">No observations yet. Send a webhook to get started.</div>
+  </section>
+
+  <section>
+    <div class="section-header"><span>Repeated Failures</span></div>
+    <div class="lookup-form">
+      <input id="repo-input" type="text" placeholder="owner/repo" />
+      <button id="repo-lookup-btn">Check</button>
+    </div>
+    <div class="repeat-list" id="repeat-list"></div>
+  </section>
+</main>
+
+<script>
+  const OBSERVATIONS_URL = "/observations/recent";
+  const REPEATS_URL = (repo) => `/observations/repeated-failures?repository=${encodeURIComponent(repo)}`;
+  const POLL_INTERVAL_MS = 10000;
+
+  function escapeHtml(value) {
+    if (value === null || value === undefined) return "";
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function badgeClass(status) {
+    if (!status) return "other";
+    const s = status.toLowerCase();
+    if (s === "success") return "success";
+    if (s === "failure") return "failure";
+    return "other";
+  }
+
+  function formatTime(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return d.toLocaleString(undefined, {
+      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+    });
+  }
+
+  async function loadObservations() {
+    const body = document.getElementById("observations-body");
+    const empty = document.getElementById("observations-empty");
+
+    try {
+      const response = await fetch(OBSERVATIONS_URL);
+      const observations = await response.json();
+
+      if (!observations || observations.length === 0) {
+        body.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+
+      empty.style.display = "none";
+      body.innerHTML = observations.map(renderRow).join("");
+    } catch (err) {
+      body.innerHTML = "";
+      empty.textContent = "Could not load observations - is the API running?";
+      empty.style.display = "block";
+    }
+
+    document.getElementById("last-updated").textContent =
+      "updated " + new Date().toLocaleTimeString();
+  }
+
+  function renderRow(o) {
+    const prCell = o.pullRequestNumber
+      ? `<a class="pr-link" href="${escapeHtml(o.pullRequestUrl)}" target="_blank" rel="noopener">
+           #${o.pullRequestNumber} ${escapeHtml(o.pullRequestTitle)}
+         </a>`
+      : `<span class="repo">—</span>`;
+
+    const buildCell = o.buildStatus
+      ? `<span class="badge ${badgeClass(o.buildStatus)}">${escapeHtml(o.buildStatus)}</span>`
+      : `<span class="repo">pending</span>`;
+
+    const diagnosisCell = o.aiDiagnosis
+      ? `<div class="diagnosis">${escapeHtml(o.aiDiagnosis)}</div>`
+      : `<span class="repo">—</span>`;
+
+    const repeatedFlag = o.repeatedFailuresNote
+      ? `<div class="repeated-flag">🔁 repeated failure</div>`
+      : "";
+
+    return `
+      <tr>
+        <td class="repo">${formatTime(o.receivedAtUtc)}</td>
+        <td class="repo">${escapeHtml(o.repository)}</td>
+        <td>${prCell}</td>
+        <td>${buildCell}</td>
+        <td class="repo">${escapeHtml(o.testSummary)}</td>
+        <td>${diagnosisCell}${repeatedFlag}</td>
+      </tr>
+    `;
+  }
+
+  async function lookupRepeats() {
+    const repo = document.getElementById("repo-input").value.trim();
+    const list = document.getElementById("repeat-list");
+
+    if (!repo) {
+      list.innerHTML = `<div class="row"><span>Enter a repository (owner/repo) above.</span></div>`;
+      return;
+    }
+
+    list.innerHTML = `<div class="row"><span>Checking…</span></div>`;
+
+    try {
+      const response = await fetch(REPEATS_URL(repo));
+      const repeats = await response.json();
+
+      if (!repeats || repeats.length === 0) {
+        list.innerHTML = `<div class="row"><span>No repeated failures found for ${escapeHtml(repo)}.</span></div>`;
+        return;
+      }
+
+      list.innerHTML = repeats.map(r => `
+        <div class="row">
+          <span>${escapeHtml(r.testName)}</span>
+          <span class="repeat-count">×${r.occurrenceCount} &nbsp; last seen ${formatTime(r.lastSeenUtc)}</span>
+        </div>
+      `).join("");
+    } catch (err) {
+      list.innerHTML = `<div class="row"><span>Could not check repeated failures.</span></div>`;
+    }
+  }
+
+  document.getElementById("repo-lookup-btn").addEventListener("click", lookupRepeats);
+  document.getElementById("repo-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") lookupRepeats();
+  });
+
+  loadObservations();
+  setInterval(loadObservations, POLL_INTERVAL_MS);
+</script>
+
+</body>
+</html>
